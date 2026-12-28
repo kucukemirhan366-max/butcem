@@ -1,0 +1,21 @@
+{
+  "name": "Bütçem. — Aylık Bütçe ve Harcama Takibi",
+  "short_name": "Bütçem.",
+  "description": "İnternetsiz çalışabilen kişisel aylık gelir yönlendirme, harcama sınırı takibi ve grafik analiz uygulaması.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F5F6F4",
+  "theme_color": "#0E291E",
+  "lang": "tr",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

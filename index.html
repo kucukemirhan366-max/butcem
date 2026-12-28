@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0E291E" />
+  <meta name="description" content="İnternetsiz çalışabilen kişisel aylık bütçe, gelir yönlendirme ve harcama takip uygulaması." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bütçem." />
+  <title>Bütçem. — Aylık Bütçe Takibi</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Üst Başlık -->
+    <header class="app-header">
+      <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="Özet ekranına dön">
+        <span class="brand-text">Bütçem</span><span class="brand-dot">.</span>
+      </div>
+
+      <div class="date-pill" aria-label="Ay seçimi">
+        <button type="button" class="date-nav-btn" id="prev-month-btn" title="Önceki ay" aria-label="Önceki ay">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button type="button" class="date-pill-label" id="open-month-picker" title="Ay seçmek için tıklayın">
+          <span id="header-date-text">—</span>
+        </button>
+        <button type="button" class="date-nav-btn" id="next-month-btn" title="Sonraki ay" aria-label="Sonraki ay">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Ana İçerik -->
+    <main class="app-main">
+      <!-- SEKME 1: ÖZET -->
+      <section class="tab-view active" id="view-summary" aria-label="Özet">
+        <!-- Koyu Yeşil Ana Bütçe Kartı -->
+        <article class="hero-card">
+          <svg class="hero-waves" viewBox="0 0 280 230" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="hw1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#9EE831" stop-opacity="0.92"/>
+                <stop offset="100%" stop-color="#19B57A" stop-opacity="0.55"/>
+              </linearGradient>
+              <linearGradient id="hw2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#6DD42E" stop-opacity="0.65"/>
+                <stop offset="100%" stop-color="#0E6F4E" stop-opacity="0.35"/>
+              </linearGradient>
+              <linearGradient id="hw3" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#22C58B" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#0B4733" stop-opacity="0.2"/>
+              </linearGradient>
+            </defs>
+            <path d="M 110 -15 C 145 40, 100 88, 175 130 C 245 170, 210 210, 265 250" fill="none" stroke="url(#hw3)" stroke-width="22" stroke-linecap="round"/>
+            <path d="M 155 -20 C 190 38, 148 84, 215 125 C 275 162, 245 205, 290 245" fill="none" stroke="url(#hw2)" stroke-width="16" stroke-linecap="round"/>
+            <path d="M 192 -18 C 222 36, 182 80, 242 122 C 295 160, 268 202, 305 240" fill="none" stroke="url(#hw1)" stroke-width="11" stroke-linecap="round"/>
+            <path d="M 225 -15 C 248 35, 214 78, 268 118 C 310 150, 290 190, 320 230" fill="none" stroke="url(#hw1)" stroke-width="7" stroke-linecap="round"/>
+            <path d="M 75 -15 C 115 45, 70 95, 145 142 C 215 186, 185 215, 235 255" fill="none" stroke="#185B40" stroke-opacity="0.38" stroke-width="14" stroke-linecap="round"/>
+          </svg>
+
+          <div class="hero-content">
+            <p class="hero-today" id="hero-today-text">Bugün harcadığın: ₺0,00</p>
+            <h1 class="hero-amount" id="hero-month-total">₺0,00</h1>
+            <p class="hero-sub">
+              <span>Ay toplamı — Aylık Sınır: </span>
+              <strong id="hero-limit-amount">₺0,00</strong>
+              <button type="button" class="hero-inline-link" id="hero-set-limit-btn">Düzenle</button>
+            </p>
+
+            <div class="hero-progress-wrap">
+              <div class="hero-progress-head">
+                <span>Harcama Sınırı Takibi</span>
+                <span class="hero-limit-tag" id="hero-limit-tag">Sınır: ₺0</span>
+              </div>
+
+              <div class="hero-bar-track" id="hero-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="hero-bar-safe" id="hero-bar-safe"></div>
+                <div class="hero-bar-over" id="hero-bar-over"></div>
+                <div class="hero-bar-marker" id="hero-bar-marker" hidden></div>
+              </div>
+
+              <div class="hero-progress-foot">
+                <span class="hero-safe-label" id="hero-safe-label">Güvenli Limit (₺0,00)</span>
+                <span class="hero-status-pill safe" id="hero-status-pill">Sınır Belirlenmedi</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- + Harcama Ekle Kartı -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">+ Harcama Ekle</h2>
+            <span class="card-hint" id="quick-form-month-hint"></span>
+          </div>
+
+          <form id="quick-expense-form" class="expense-form" autocomplete="off">
+            <div class="form-row-two">
+              <div class="field">
+                <label for="expense-amount">Tutar (₺)</label>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="expense-amount"
+                  name="amount"
+                  placeholder="0,00"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="expense-category">Kategori</label>
+                <select id="expense-category" name="category" required></select>
+              </div>
+            </div>
+
+            <div class="form-row-action">
+              <input
+                type="text"
+                id="expense-note"
+                name="note"
+                placeholder="Not: Örn. Öğle yemeği"
+                maxlength="60"
+              />
+              <button type="submit" class="btn-lime">+ Harcama ekle</button>
+            </div>
+
+            <div class="form-row-meta">
+              <label class="inline-date-label" for="expense-date">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Tarih:</span>
+                <input type="date" id="expense-date" name="date" required />
+              </label>
+            </div>
+          </form>
+        </article>
+
+        <!-- Harcama Grafiği (Aylık Trend) -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Harcama Grafiği (Aylık Trend)</h2>
+            <button type="button" class="text-link-btn" data-go-tab="charts">Detaylı Grafik →</button>
+          </div>
+          <div id="summary-trend-chart" class="chart-box"></div>
+          <div id="summary-category-pills" class="category-pills"></div>
+        </article>
+
+        <!-- Para Yönlendirme Kartı -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Para Yönlendirme</h2>
+            <button type="button" class="text-link-btn" data-go-tab="allocation">Tüm Ayarlar →</button>
+          </div>
+
+          <div class="income-row">
+            <div class="income-label-wrap">
+              <svg class="income-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+              <span>Gelen Gelir:</span>
+              <strong id="summary-income-display">₺0,00</strong>
+            </div>
+            <button type="button" class="mini-pill-btn" id="toggle-quick-income">Gelir Gir</button>
+          </div>
+
+          <form id="quick-income-form" class="quick-income-form" hidden>
+            <input
+              type="text"
+              inputmode="decimal"
+              id="quick-income-input"
+              placeholder="Aylık gelir (₺)"
+              aria-label="Aylık gelir"
+            />
+            <button type="submit" class="btn-dark-sm">Kaydet</button>
+            <button type="button" class="btn-ghost-sm" id="cancel-quick-income">İptal</button>
+          </form>
+
+          <div class="alloc-bar" id="summary-alloc-bar" aria-label="Gelir dağılım çubuğu"></div>
+          <div class="alloc-sliders" id="summary-alloc-sliders"></div>
+
+          <div class="alloc-mode-strip" id="summary-limit-mode-strip"></div>
+        </article>
+
+        <!-- Son Harcamalar Kartı -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Son Harcamalar</h2>
+            <button type="button" class="text-link-btn" data-go-tab="expenses">Tümünü Gör →</button>
+          </div>
+          <div id="summary-recent-list" class="expense-list"></div>
+        </article>
+
+        <p class="local-storage-note">Veriler yalnızca bu tarayıcıda saklanır.</p>
+      </section>
+
+      <!-- SEKME 2: GRAFİKLER -->
+      <section class="tab-view" id="view-charts" aria-label="Grafikler">
+        <!-- Tek Bakışta Değer Kaybı / En Çok Harcama Özeti -->
+        <article class="card insight-hero-card" id="charts-insight-card"></article>
+
+        <!-- Kategori Dağılım Grafiği (Halka + Sıralama) -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Para Nereye Gidiyor?</h2>
+            <span class="card-hint">Kategori bazlı pay</span>
+          </div>
+          <div id="charts-donut-wrap" class="donut-layout"></div>
+          <div id="charts-category-ranking" class="ranking-list"></div>
+        </article>
+
+        <!-- Detaylı Aylık Trend + Günlük Yoğunluk -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Aylık Trend ve Sınır Çizgisi</h2>
+            <span class="card-hint">Kümülatif gidişat</span>
+          </div>
+          <div id="charts-trend-detail" class="chart-box"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Günlük Harcama Yoğunluğu</h2>
+            <span class="card-hint">En çok harcanan günler</span>
+          </div>
+          <div id="charts-daily-bars" class="chart-box"></div>
+        </article>
+
+        <!-- Son 6 Ay Karşılaştırması -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Son 6 Ay Karşılaştırması</h2>
+            <span class="card-hint">Sınır vs. Harcama</span>
+          </div>
+          <div id="charts-monthly-compare" class="chart-box"></div>
+        </article>
+
+        <p class="local-storage-note">Veriler yalnızca bu tarayıcıda saklanır.</p>
+      </section>
+
+      <!-- SEKME 3: YÖNLENDİRME -->
+      <section class="tab-view" id="view-allocation" aria-label="Para Yönlendirme">
+        <!-- Aylık Kazanç Kartı -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Aylık Kazanç</h2>
+            <span class="card-hint" id="alloc-month-label"></span>
+          </div>
+          <form id="alloc-income-form" class="income-edit-form" autocomplete="off">
+            <div class="field">
+              <label for="alloc-income-input">Bu ayki toplam geliriniz (₺)</label>
+              <div class="income-input-group">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="alloc-income-input"
+                  placeholder="Örn. 45000"
+                />
+                <button type="submit" class="btn-lime">Kaydet</button>
+              </div>
+            </div>
+          </form>
+        </article>
+
+        <!-- Gelir Dağılım Planı -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Gelir Dağılım Oranları</h2>
+            <span class="card-hint">Toplam %100</span>
+          </div>
+
+          <div class="preset-row" aria-label="Hazır dağılım şablonları">
+            <button type="button" class="preset-chip" data-preset="20,35,25,20">Standart (20/35/25/20)</button>
+            <button type="button" class="preset-chip" data-preset="20,50,20,10">Kira Ağırlıklı</button>
+            <button type="button" class="preset-chip" data-preset="35,30,20,15">Yüksek Birikim</button>
+          </div>
+
+          <div class="alloc-bar" id="detail-alloc-bar"></div>
+          <div class="alloc-sliders" id="detail-alloc-sliders"></div>
+        </article>
+
+        <!-- Aylık Harcama Sınırı Modu -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Aylık Harcama Sınırı</h2>
+            <span class="card-hint" id="limit-mode-badge">Otomatik</span>
+          </div>
+          <p class="card-desc">
+            Aylık harcama sınırınız varsayılan olarak yukarıdaki <strong>Harcama Sınırı</strong> payından otomatik hesaplanır. İsterseniz özel bir tutar da belirleyebilirsiniz.
+          </p>
+
+          <div class="segmented-control" role="radiogroup" aria-label="Sınır belirleme modu">
+            <button type="button" class="seg-btn active" id="mode-auto-btn" data-limit-mode="auto">
+              Otomatik (Gelire Göre)
+            </button>
+            <button type="button" class="seg-btn" id="mode-manual-btn" data-limit-mode="manual">
+              Elle Belirle
+            </button>
+          </div>
+
+          <div id="auto-limit-info" class="limit-info-box"></div>
+
+          <form id="manual-limit-form" class="manual-limit-form" hidden autocomplete="off">
+            <div class="field">
+              <label for="manual-limit-input">Özel Aylık Sınır (₺)</label>
+              <div class="income-input-group">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="manual-limit-input"
+                  placeholder="Örn. 20000"
+                />
+                <button type="submit" class="btn-lime">Uygula</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="daily-budget-box" id="alloc-daily-budget-box"></div>
+        </article>
+
+        <p class="local-storage-note">Veriler yalnızca bu tarayıcıda saklanır.</p>
+      </section>
+
+      <!-- SEKME 4: HARCAMALAR & KATEGORİLER -->
+      <section class="tab-view" id="view-expenses" aria-label="Harcamalar">
+        <!-- Filtreleme -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Harcama Listesi</h2>
+            <span class="card-hint" id="expenses-count-badge">0 kayıt</span>
+          </div>
+
+          <div class="filter-bar">
+            <input
+              type="search"
+              id="expense-search"
+              placeholder="Not veya kategori ara..."
+              aria-label="Harcamalarda ara"
+            />
+            <select id="expense-sort" aria-label="Sıralama">
+              <option value="date-desc">En yeni</option>
+              <option value="date-asc">En eski</option>
+              <option value="amount-desc">En yüksek tutar</option>
+              <option value="amount-asc">En düşük tutar</option>
+            </select>
+          </div>
+
+          <div id="expense-filter-chips" class="filter-chips"></div>
+          <div id="all-expenses-list" class="expense-list"></div>
+        </article>
+
+        <!-- Kategori Yönetimi -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title">Kategorilerim</h2>
+            <span class="card-hint">Ekle & Düzenle</span>
+          </div>
+
+          <div id="categories-manage-list" class="category-manage-list"></div>
+
+          <form id="add-category-form" class="add-category-form" autocomplete="off">
+            <h3 class="sub-heading" id="cat-form-heading">Yeni Kategori Ekle</h3>
+            <input type="hidden" id="cat-edit-id" value="" />
+            <div class="form-row-two">
+              <div class="field">
+                <label for="cat-name-input">Kategori Adı</label>
+                <input type="text" id="cat-name-input" placeholder="Örn. Spor, Kitap..." maxlength="24" required />
+              </div>
+              <div class="field">
+                <label for="cat-icon-select">Simge</label>
+                <select id="cat-icon-select">
+                  <option value="🛒">🛒 Market</option>
+                  <option value="🍽️">🍽️ Yemek</option>
+                  <option value="☕">☕ Kahve</option>
+                  <option value="⛽">⛽ Ulaşım</option>
+                  <option value="🧾">🧾 Fatura</option>
+                  <option value="🛍️">🛍️ Alışveriş</option>
+                  <option value="🎬">🎬 Eğlence</option>
+                  <option value="💊">💊 Sağlık</option>
+                  <option value="🏠">🏠 Ev</option>
+                  <option value="📚">📚 Eğitim</option>
+                  <option value="🏋️">🏋️ Spor</option>
+                  <option value="✈️">✈️ Seyahat</option>
+                  <option value="🎁">🎁 Hediye</option>
+                  <option value="📱">📱 Teknoloji</option>
+                  <option value="🐾">🐾 Evcil Hayvan</option>
+                  <option value="📦">📦 Diğer</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Renk</label>
+              <div class="color-swatches" id="cat-color-swatches" role="radiogroup" aria-label="Kategori rengi"></div>
+            </div>
+
+            <div class="cat-form-actions">
+              <button type="submit" class="btn-lime" id="cat-submit-btn">+ Kategori Ekle</button>
+              <button type="button" class="btn-ghost-sm" id="cat-cancel-edit" hidden>Vazgeç</button>
+            </div>
+          </form>
+        </article>
+
+        <p class="local-storage-note">Veriler yalnızca bu tarayıcıda saklanır.</p>
+      </section>
+    </main>
+
+    <!-- Alt Gezinme Çubuğu -->
+    <nav class="bottom-nav" aria-label="Ana menü">
+      <button type="button" class="nav-item active" data-tab="summary" aria-current="page">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M11.3 2.5a1 1 0 0 1 1.4 0l8 7.5a1 1 0 0 1-.7 1.7H19v8.3a1 1 0 0 1-1 1h-4.5v-5.5h-3V21H6a1 1 0 0 1-1-1v-8.3H4a1 1 0 0 1-.7-1.7l8-7.5z"/></svg>
+        <span>Özet</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="charts">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+        <span>Grafikler</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="allocation">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg>
+        <span>Yönlendirme</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="expenses">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span>Harcamalar</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Harcama Düzenleme Penceresi -->
+  <div class="modal-backdrop" id="edit-expense-modal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+      <div class="modal-head">
+        <h3 id="edit-modal-title">Harcamayı Düzenle</h3>
+        <button type="button" class="modal-close" data-close-modal="edit-expense-modal" aria-label="Kapat">×</button>
+      </div>
+      <form id="edit-expense-form" class="expense-form" autocomplete="off">
+        <input type="hidden" id="edit-expense-id" />
+        <div class="form-row-two">
+          <div class="field">
+            <label for="edit-expense-amount">Tutar (₺)</label>
+            <input type="text" inputmode="decimal" id="edit-expense-amount" required />
+          </div>
+          <div class="field">
+            <label for="edit-expense-category">Kategori</label>
+            <select id="edit-expense-category" required></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="edit-expense-note">Not</label>
+          <input type="text" id="edit-expense-note" maxlength="60" placeholder="Açıklama" />
+        </div>
+        <div class="field">
+          <label for="edit-expense-date">Tarih</label>
+          <input type="date" id="edit-expense-date" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-danger-soft" id="edit-expense-delete">Sil</button>
+          <div class="modal-actions-right">
+            <button type="button" class="btn-ghost-sm" data-close-modal="edit-expense-modal">İptal</button>
+            <button type="submit" class="btn-lime">Kaydet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ay Seçici Penceresi -->
+  <div class="modal-backdrop" id="month-picker-modal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="month-modal-title">
+      <div class="modal-head">
+        <h3 id="month-modal-title">Ay Seçin</h3>
+        <button type="button" class="modal-close" data-close-modal="month-picker-modal" aria-label="Kapat">×</button>
+      </div>
+      <div class="year-stepper">
+        <button type="button" class="btn-ghost-sm" id="picker-prev-year">←</button>
+        <strong id="picker-year-label">2026</strong>
+        <button type="button" class="btn-ghost-sm" id="picker-next-year">→</button>
+      </div>
+      <div class="month-grid" id="picker-month-grid"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-lime full-w" id="picker-go-today">Bu Aya Dön</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bildirim -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

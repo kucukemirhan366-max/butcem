@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0C2219"/>
+      <stop offset="55%" stop-color="#113627"/>
+      <stop offset="100%" stop-color="#091D15"/>
+    </linearGradient>
+    <linearGradient id="wave1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9BE831"/>
+      <stop offset="100%" stop-color="#19B57A"/>
+    </linearGradient>
+    <linearGradient id="wave2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22C58B" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#0F6B4B" stop-opacity="0.3"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M 300 -10 C 330 90, 260 170, 355 250 C 445 325, 390 430, 465 520" stroke="url(#wave1)" stroke-width="26"/>
+    <path d="M 365 -15 C 395 75, 330 155, 420 235 C 500 305, 465 405, 520 495" stroke="url(#wave2)" stroke-width="20"/>
+    <path d="M 240 -10 C 265 100, 200 185, 295 270 C 375 340, 330 435, 395 525" stroke="#1A6E4E" stroke-opacity="0.45" stroke-width="16"/>
+  </g>
+  <text x="108" y="328" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="250" font-weight="800" fill="#FFFFFF" letter-spacing="-8">B</text>
+  <circle cx="310" cy="306" r="24" fill="#9BE831"/>
+</svg>
